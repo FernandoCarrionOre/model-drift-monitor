@@ -1,0 +1,10 @@
+# Exact versions used for development and testing.
+# Install the tool itself with: pip install -e .
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.2
+PyYAML==6.0.4
+
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.7

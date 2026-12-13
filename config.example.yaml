@@ -1,0 +1,17 @@
+# Matches the files in sample_data/.
+numeric_features:
+  - age
+  - income
+  - tenure_months
+
+categorical_features:
+  - region
+  - plan_type
+
+# Optional: number of quantile bins for numeric features (default 10).
+bins: 10
+
+# Optional: PSI < moderate is stable, PSI >= significant is significant drift.
+thresholds:
+  moderate: 0.10
+  significant: 0.25

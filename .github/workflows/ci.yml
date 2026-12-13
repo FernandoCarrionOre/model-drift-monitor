@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+# Read-only by default. Only the release job gets write access.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install --no-deps -e .
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Check formatting
+        run: ruff format --check .
+
+      - name: Test (coverage must be at least 80%)
+        run: pytest --cov-fail-under=80
+
+      - name: Sample without drift must exit 0
+        run: >
+          model-drift-monitor
+          --reference sample_data/reference.csv
+          --current sample_data/current_no_drift.csv
+          --config config.example.yaml
+          --output-dir reports/no_drift
+
+      - name: Sample with drift must exit 1
+        run: |
+          code=0
+          model-drift-monitor \
+            --reference sample_data/reference.csv \
+            --current sample_data/current_drift.csv \
+            --config config.example.yaml \
+            --output-dir reports/drift || code=$?
+          echo "Exit code: $code"
+          test "$code" -eq 1
+
+      - name: Upload reports and charts
+        uses: actions/upload-artifact@v7
+        with:
+          name: drift-reports-python-${{ matrix.python-version }}
+          path: reports/
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Check that the tag matches the package version
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          test "$GITHUB_REF_NAME" = "v$version"
+
+      - name: Build the package
+        run: |
+          python -m pip install build
+          python -m build
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
