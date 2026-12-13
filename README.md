@@ -11,6 +11,9 @@ a PNG bar chart. The exit code tells a script or a pipeline whether there is sig
 
 All data in this repository is synthetic.
 
+- **Release:** [v1.0.0](https://github.com/FernandoCarrionOre/model-drift-monitor/releases/tag/v1.0.0)
+- **Presentation:** [presentation.pptx](presentation.pptx)
+
 ## What PSI is
 
 PSI measures how much the distribution of a feature has changed. The values are grouped into bins,
@@ -66,6 +69,7 @@ config.example.yaml         config for the sample data
 pyproject.toml              package metadata, ruff and pytest settings
 requirements.txt            exact versions used for development and CI
 DEBUG_LOG.md                real errors and how they were fixed
+presentation.pptx           slides about the project
 sample_data/                three synthetic CSV files, 1,000 rows each
 scripts/generate_data.py    recreates the sample data with a fixed seed
 src/model_drift_monitor/
@@ -190,8 +194,9 @@ repository.
    git push origin v1.0.0
    ```
 
-At the time of writing, no tag has been created, so the release job has not run yet. The package
-build was tested locally, but the publish step has not been tested.
+Version 1.0.0 was published this way. The `release` job passed and created the
+[v1.0.0 release](https://github.com/FernandoCarrionOre/model-drift-monitor/releases/tag/v1.0.0)
+with the `.whl` and `.tar.gz` files.
 
 ## How the LLM agent was used
 
